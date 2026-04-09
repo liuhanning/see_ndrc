@@ -1,0 +1,65 @@
+# 主配置文件
+
+# ========== 爬虫配置 ==========
+spider:
+  # 请求间隔（秒）- 避免触发反爬
+  request_interval: 3
+  # 请求超时（秒）
+  request_timeout: 30
+  # 工作时间（小时）- 改为晚上执行（18:00-23:00）
+  work_hours: [18, 23]
+  # 每站每天访问次数
+  visits_per_day: 1
+  # User-Agent 列表
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0"
+  # 是否遵守 robots.txt（政府网站通常禁止爬虫，但公开信息可访问）
+  respect_robots: false
+
+# ========== 关键词过滤配置 ==========
+filter:
+  # 关键词配置文件
+  keywords_file: config/keywords.yaml
+  # 过滤模式：any (任一关键词匹配) / all (全部匹配)
+  mode: any
+  # 最低匹配关键词数量
+  min_keywords: 1
+
+# ========== 数据库配置 ==========
+database:
+  # 数据库类型：sqlite / postgresql
+  type: sqlite
+  # SQLite 数据库路径
+  sqlite_path: data/policies.db
+  # PostgreSQL 连接字符串（P1 阶段使用）
+  # postgresql: "postgresql://user:pass@localhost:5432/policy_monitor"
+
+# ========== 推送配置 ==========
+notifier:
+  # 是否启用推送
+  enabled: true
+  # 推送时间（每天 17:30 推送当日汇总）
+  push_time: "17:30"
+  # 时区
+  timezone: "Asia/Shanghai"
+
+# ========== 日志配置 ==========
+logging:
+  # 日志级别：DEBUG / INFO / WARNING / ERROR
+  level: INFO
+  # 日志文件路径
+  file: logs/policy_monitor.log
+  # 日志保留天数
+  retention_days: 180
+  # 日志格式
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+
+# ========== 调度配置 ==========
+scheduler:
+  # 定时任务时间（每天晚上执行，不同网站错开时间）
+  # 国家发改委：20:00, 贵州省发改委：21:00, 其他：22:00
+  crawl_times: ["20:00", "21:00", "22:00"]
+  # 是否启用定时任务
+  enabled: true

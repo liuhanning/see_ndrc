@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  policy-monitor:
+    build: .
+    container_name: policy-monitor
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - TZ=Asia/Shanghai
+    networks:
+      - policy-network
+
+networks:
+  policy-network:
+    driver: bridge

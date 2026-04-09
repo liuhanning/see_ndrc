@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}设置 - 政策监控系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 1.5rem;">⚙️ 系统设置</h2>
+
+<div class="card">
+    <h3>爬虫配置</h3>
+    <div class="alert alert-info">
+        配置文件位置：<code>config/config.yaml</code>
+    </div>
+    <table>
+        <tr>
+            <td><strong>请求间隔</strong></td>
+            <td>3 秒</td>
+        </tr>
+        <tr>
+            <td><strong>工作时间</strong></td>
+            <td>09:00 - 17:00</td>
+        </tr>
+        <tr>
+            <td><strong>定时任务</strong></td>
+            <td>08:00, 14:00</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>关键词配置</h3>
+    <div class="alert alert-info">
+        配置文件位置：<code>config/keywords.yaml</code>
+    </div>
+    <div style="margin-top: 1rem;">
+        <strong>交通关键词：</strong>
+        <div style="margin-top: 0.5rem;">
+            {% for kw in ['交通', '运输', '物流', '铁路', '公路', '水运', '民航', '航运', '港口', '码头', '枢纽', '轨道交通', '综合交通', '智慧交通', '绿色交通', '城市交通', '公共交通', '多式联运', '货运枢纽', '客运枢纽', '交通强国', '四好农村路', '高速公路', '国道', '省道'] %}
+                <span class="badge" style="background: #e3f2fd; color: #1976d2; margin: 0.25rem;">{{ kw }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <div style="margin-top: 1rem;">
+        <strong>低空经济关键词：</strong>
+        <div style="margin-top: 0.5rem;">
+            {% for kw in ['低空', '无人机', 'eVTOL', '通用航空', '通航', '低空经济', '低空飞行', '低空管理', '低空开放', '低空空域', '无人驾驶航空器', '城市空中交通', '空中出租车', '飞行汽车', '航空运动', '直升机', '固定翼'] %}
+                <span class="badge" style="background: #f3e5f5; color: #7b1fa2; margin: 0.25rem;">{{ kw }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>推送配置</h3>
+    <div class="alert alert-info">
+        配置文件位置：<code>config/secrets.yaml</code>
+    </div>
+    <table>
+        <tr>
+            <td><strong>推送方式</strong></td>
+            <td>飞书机器人</td>
+        </tr>
+        <tr>
+            <td><strong>推送时间</strong></td>
+            <td>每日 17:30</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>系统信息</h3>
+    <table>
+        <tr>
+            <td><strong>系统版本</strong></td>
+            <td>v0.1.0</td>
+        </tr>
+        <tr>
+            <td><strong>Python 版本</strong></td>
+            <td>3.11+</td>
+        </tr>
+        <tr>
+            <td><strong>数据库</strong></td>
+            <td>SQLite</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

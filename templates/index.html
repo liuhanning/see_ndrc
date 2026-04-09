@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 政策监控系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 1.5rem;">📊 仪表盘</h2>
+
+<!-- 统计卡片 -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="number">{{ stats.total }}</div>
+        <div class="label">政策总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.today }}</div>
+        <div class="label">今日抓取</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.this_week }}</div>
+        <div class="label">本周抓取</div>
+    </div>
+    <div class="stat-card transport">
+        <div class="number">{{ stats.transport }}</div>
+        <div class="label">交通政策</div>
+    </div>
+    <div class="stat-card low-altitude">
+        <div class="number">{{ stats.low_altitude }}</div>
+        <div class="label">低空经济政策</div>
+    </div>
+</div>
+
+<!-- 最近抓取 -->
+<div class="card" style="margin-top: 1.5rem;">
+    <h2>📥 最近抓取</h2>
+    {% if stats.last_crawl_time %}
+        <p>最后抓取时间：{{ stats.last_crawl_time }}</p>
+    {% else %}
+        <p>暂无抓取记录</p>
+    {% endif %}
+</div>
+
+<!-- 快速操作 -->
+<div class="card">
+    <h2>⚡ 快速操作</h2>
+    <div style="display: flex; gap: 1rem;">
+        <a href="/crawl" class="btn btn-primary">立即爬取</a>
+        <a href="/policies" class="btn btn-outline">查看政策</a>
+    </div>
+</div>
+
+<!-- 分类统计 -->
+<div class="card">
+    <h2>📈 分类统计</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>分类</th>
+                <th>数量</th>
+                <th>占比</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="badge badge-transport">交通</span></td>
+                <td>{{ stats.transport }}</td>
+                <td>{{ "%.1f"|format((stats.transport / (stats.total if stats.total > 0 else 1)) * 100) }}%</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-low-altitude">低空经济</span></td>
+                <td>{{ stats.low_altitude }}</td>
+                <td>{{ "%.1f"|format((stats.low_altitude / (stats.total if stats.total > 0 else 1)) * 100) }}%</td>
+            </tr>
+            <tr>
+                <td>其他</td>
+                <td>{{ stats.total - stats.transport - stats.low_altitude }}</td>
+                <td>{{ "%.1f"|format(((stats.total - stats.transport - stats.low_altitude) / (stats.total if stats.total > 0 else 1)) * 100) }}%</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

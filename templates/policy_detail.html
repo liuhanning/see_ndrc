@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ policy.title[:30] }}... - 政策监控系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <a href="/policies" class="btn btn-outline" style="margin-bottom: 1rem;">← 返回列表</a>
+
+    <h2 style="margin-bottom: 1rem;">{{ policy.title }}</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <strong>来源：</strong>{{ policy.source }}
+        </div>
+        <div>
+            <strong>发布机构：</strong>{{ policy.site }}
+        </div>
+        <div>
+            <strong>发布日期：</strong>{{ policy.publish_date or '未知' }}
+        </div>
+        <div>
+            <strong>抓取时间：</strong>{{ policy.crawl_time }}
+        </div>
+        <div>
+            <strong>文号：</strong>{{ policy.doc_number or '无' }}
+        </div>
+        <div>
+            <strong>级别：</strong>
+            {% if policy.level == 'national' %}
+                <span class="badge badge-national">国家级</span>
+            {% elif policy.level == 'provincial' %}
+                <span class="badge badge-provincial">省级</span>
+            {% else %}
+                <span class="badge badge-local">市级</span>
+            {% endif %}
+        </div>
+        <div>
+            <strong>分类：</strong>
+            {% if policy.category == 'transport' %}
+                <span class="badge badge-transport">交通</span>
+            {% elif policy.category == 'low_altitude' %}
+                <span class="badge badge-low-altitude">低空经济</span>
+            {% else %}
+                <span>-</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if policy.tags %}
+    <div style="margin-bottom: 1.5rem;">
+        <strong>标签：</strong>
+        {% for tag in policy.tags.split(',') %}
+            <span class="badge" style="background: #e8f0fe; color: #1967d2; margin-right: 0.5rem;">{{ tag }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ policy.url }}" target="_blank" class="btn btn-primary">查看原文 →</a>
+        {% if attachments %}
+            {% for attach in attachments %}
+            <a href="/api/attachment/download?policy_id={{ policy.id }}&attach_index={{ loop.index0 }}" class="btn btn-outline" download>
+                📎 下载附件：{{ attach.name }}
+            </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% if policy.summary %}
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+        <strong>摘要：</strong>
+        <p style="margin-top: 0.5rem;">{{ policy.summary }}</p>
+    </div>
+    {% endif %}
+
+    {% if policy.content %}
+    <div>
+        <strong>内容：</strong>
+        <div style="background: #fff; padding: 1.5rem; border-radius: 4px; margin-top: 0.5rem; border: 1px solid #e0e0e0; max-height: 600px; overflow-y: auto;">
+            <div style="line-height: 1.8; font-size: 1rem; color: #333;">
+                {% set lines = policy.content.split('\n') %}
+                {% for line in lines %}
+                    {% if line.strip() %}
+                        <p style="margin: 0.5rem 0; text-indent: 2em;">{{ line }}</p>
+                    {% else %}
+                        <br/>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}手动爬取 - 政策监控系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 1.5rem;">⚡ 手动爬取</h2>
+
+<div class="card">
+    <h3>立即执行爬取任务</h3>
+    <p style="margin: 1rem 0; color: #666;">
+        点击下方按钮将立即执行一次政策爬取任务，爬取结果将保存到数据库并发送飞书推送。
+    </p>
+
+    <div id="crawl-status" class="alert alert-info" style="display: none;">
+        <span id="status-text">爬取中...</span>
+    </div>
+
+    <button id="crawl-btn" class="btn btn-primary" onclick="startCrawl()">
+        🚀 开始爬取
+    </button>
+</div>
+
+<div class="card">
+    <h3>爬取配置</h3>
+    <table style="margin-top: 1rem;">
+        <tr>
+            <td><strong>目标网站</strong></td>
+            <td>国家发改委 (https://www.ndrc.gov.cn)</td>
+        </tr>
+        <tr>
+            <td><strong>爬取范围</strong></td>
+            <td>通知公告栏目</td>
+        </tr>
+        <tr>
+            <td><strong>最大页数</strong></td>
+            <td>3 页</td>
+        </tr>
+        <tr>
+            <td><strong>请求间隔</strong></td>
+            <td>3 秒</td>
+        </tr>
+        <tr>
+            <td><strong>关键词过滤</strong></td>
+            <td>交通、低空经济</td>
+        </tr>
+    </table>
+</div>
+
+<script>
+    let isCrawling = false;
+
+    async function startCrawl() {
+        if (isCrawling) return;
+
+        isCrawling = true;
+        const btn = document.getElementById('crawl-btn');
+        const status = document.getElementById('crawl-status');
+        const statusText = document.getElementById('status-text');
+
+        btn.disabled = true;
+        btn.style.background = '#ccc';
+        status.style.display = 'block';
+        status.className = 'alert alert-info';
+        statusText.textContent = '爬取任务已启动，请稍候...';
+
+        try {
+            const response = await fetch('/api/crawl', { method: 'POST' });
+            const result = await response.json();
+
+            if (result.status === 'started') {
+                statusText.textContent = '爬取进行中...';
+
+                // 轮询状态
+                const checkInterval = setInterval(async () => {
+                    const statusResp = await fetch('/api/crawl/status');
+                    const statusData = await statusResp.json();
+
+                    if (statusData.status === 'idle') {
+                        clearInterval(checkInterval);
+                        status.className = 'alert alert-success';
+                        statusText.textContent = '爬取完成！';
+                        btn.disabled = false;
+                        btn.style.background = '#1a73e8';
+                        isCrawling = false;
+                    }
+                }, 5000);
+
+                // 超时处理
+                setTimeout(() => {
+                    clearInterval(checkInterval);
+                    status.className = 'alert alert-success';
+                    statusText.textContent = '爬取任务已完成（或超时）';
+                    btn.disabled = false;
+                    btn.style.background = '#1a73e8';
+                    isCrawling = false;
+                }, 120000); // 2 分钟超时
+            }
+        } catch (error) {
+            status.className = 'alert alert-info';
+            statusText.textContent = '爬取任务已启动（后台运行）';
+            btn.disabled = false;
+            btn.style.background = '#1a73e8';
+            isCrawling = false;
+        }
+    }
+</script>
+{% endblock %}

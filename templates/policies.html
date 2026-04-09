@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}政策列表 - 政策监控系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 1.5rem;">📋 政策列表</h2>
+
+<!-- 搜索表单 -->
+<div class="card">
+    <form class="search-form" method="get" action="/policies">
+        <input type="text" name="search" placeholder="搜索政策标题..." value="{{ search }}">
+        <select name="category">
+            <option value="">全部分类</option>
+            <option value="transport" {% if category == 'transport' %}selected{% endif %}>交通</option>
+            <option value="low_altitude" {% if category == 'low_altitude' %}selected{% endif %}>低空经济</option>
+        </select>
+        <button type="submit" class="btn btn-primary">搜索</button>
+        <a href="/policies" class="btn btn-outline">重置</a>
+    </form>
+</div>
+
+<!-- 政策列表 -->
+<div class="card">
+    {% if policies %}
+    <table>
+        <thead>
+            <tr>
+                <th>标题</th>
+                <th>来源</th>
+                <th>发布日期</th>
+                <th>分类</th>
+                <th>级别</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for policy in policies %}
+            <tr>
+                <td style="max-width: 400px;">
+                    <a href="/policy/{{ policy.id }}" style="color: #1a73e8; text-decoration: none;">
+                        {{ policy.title[:50] }}{% if policy.title|length > 50 %}...{% endif %}
+                    </a>
+                </td>
+                <td>{{ policy.source }}</td>
+                <td>{{ policy.publish_date or '-' }}</td>
+                <td>
+                    {% if policy.category == 'transport' %}
+                        <span class="badge badge-transport">交通</span>
+                    {% elif policy.category == 'low_altitude' %}
+                        <span class="badge badge-low-altitude">低空经济</span>
+                    {% else %}
+                        <span>-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if policy.level == 'national' %}
+                        <span class="badge badge-national">国家级</span>
+                    {% elif policy.level == 'provincial' %}
+                        <span class="badge badge-provincial">省级</span>
+                    {% else %}
+                        <span class="badge badge-local">市级</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/policy/{{ policy.id }}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">详情</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 分页 -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="/policies?page={{ page - 1 }}&category={{ category }}&search={{ search }}">上一页</a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+                <span class="active">{{ p }}</span>
+            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                <a href="/policies?page={{ p }}&category={{ category }}&search={{ search }}">{{ p }}</a>
+            {% elif p == page - 3 or p == page + 3 %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+            <a href="/policies?page={{ page + 1 }}&category={{ category }}&search={{ search }}">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">暂无政策数据</div>
+    {% endif %}
+</div>
+{% endblock %}
