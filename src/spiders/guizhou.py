@@ -71,6 +71,11 @@ class GuizhouSpider(BaseSpider):
             elif not href.startswith('http'):
                 href = self.base_url + href
 
+            # 只保留贵州发改委网站本身的链接，过滤外部链接
+            if not href.startswith(self.base_url):
+                logger.debug(f"跳过外部链接：{href}")
+                continue
+
             items.append({
                 'title': title,
                 'url': href,

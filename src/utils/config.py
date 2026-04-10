@@ -4,6 +4,16 @@ import yaml
 from pathlib import Path
 from typing import Any, Dict
 
+# LLM 配置
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "dashscope")
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "sk-2a643b19a157474b937c594ed7f0d97c")
+DASHSCOPE_MODEL = os.getenv("DASHSCOPE_MODEL", "qwen-plus")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo")
+ZHIPU_API_KEY = os.getenv("ZHIPU_API_KEY", "")
+ZHIPU_MODEL = os.getenv("ZHIPU_MODEL", "glm-4-flash")
+
 
 class Config:
     """配置管理器"""

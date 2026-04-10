@@ -13,6 +13,7 @@ from ..spiders.ndrc import NDRCSpider
 from ..spiders.guizhou import GuizhouSpider
 from ..pipeline.filter import KeywordFilter, DuplicateRemover
 from ..pipeline.storage import PolicyDatabase
+from ..pipeline.analyzer import analyzer
 from ..notifier.feishu import FeishuNotifier
 
 
@@ -113,13 +114,25 @@ class PolicyScheduler:
                 logger.info("无新政策（均已存在）")
                 return
 
+            # 大模型分析
+            logger.info("开始大模型分析...")
+            analyzed_policies = []
+            for policy in unique:
+                try:
+                    analyzed_policy = analyzer.analyze_policy(policy)
+                    analyzed_policies.append(analyzed_policy)
+                except Exception as e:
+                    logger.error(f"分析政策失败 {policy.title}: {e}")
+                    analyzed_policies.append(policy)
+            logger.info(f"大模型分析完成：{len(analyzed_policies)} 条")
+
             # 保存到数据库
-            self.db.save_batch(unique)
+            self.db.save_batch(analyzed_policies)
 
             # 飞书推送
             if config.get("notifier.enabled", True):
                 today = datetime.now().strftime("%Y-%m-%d")
-                self.notifier.send_daily_report(unique, today)
+                self.notifier.send_daily_report(analyzed_policies, today)
 
             logger.info("爬取任务完成")
 
